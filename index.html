@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lumora Studios</title>
+<meta name="description" content="A photography studio website with a photorealistic 3D mirrorless camera that assembles itself and reveals the Lumora Studios logo.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#17111a;--card:#231a27;--tx:#f4ede4;--mu:#b7a9b6;
+  --au:#d2ad73;--au-hi:#f3d7a0;--au-dk:#9d763c;--au-glow:rgba(210,173,115,.48);
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+:root[data-theme=light]{
+  --bg:#f6f1ec;--card:#ebe2dc;--tx:#241a27;--mu:#695a69;
+  --au:#8a642c;--au-hi:#c4974a;--au-dk:#68481b;--au-glow:rgba(138,100,44,.35);
+  color-scheme:light
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font:300 16px/1.7 Jost,sans-serif;overflow-x:hidden;max-width:100vw}
+h1,h2,h3{font-family:Marcellus,serif;font-weight:400;line-height:1.2}
+h2{font-size:clamp(2rem,6vw,3.6rem);margin-bottom:12px}
+
+/* Sticky nav with golden underline hover effect */
+nav{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(210,173,115,.14);
+  display:flex;align-items:center;gap:clamp(10px,1.9vw,22px);
+  padding:12px 4vw;font-size:clamp(13px,1.3vw,15px);
+  overflow-x:auto;scrollbar-width:none;white-space:nowrap
+}
+nav::-webkit-scrollbar{display:none}
+nav b{font:20px Marcellus,serif;margin-right:auto;letter-spacing:.08em;color:var(--tx)}
+nav a{
+  position:relative;color:var(--mu);text-decoration:none;
+  padding:4px 0 6px;letter-spacing:.03em;
+  transition:color .3s ease
+}
+nav a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;
+  border-radius:2px;
+  background:linear-gradient(90deg,var(--au-dk),var(--au-hi),var(--au));
+  box-shadow:0 0 8px var(--au-glow);
+  transform:scaleX(0);transform-origin:right center;
+  transition:transform .38s cubic-bezier(.22,.8,.28,1)
+}
+nav a:hover,nav a:focus-visible,nav a.on{color:var(--au-hi);outline:none}
+nav a:hover::after,nav a:focus-visible::after,nav a.on::after{
+  transform:scaleX(1);transform-origin:left center
+}
+
+/* Reusable golden underline hover effect for inline / text links */
+.u-link,#fr a,.page p a:not(.btn){
+  position:relative;color:var(--au);text-decoration:none;
+  padding-bottom:2px;
+  background-image:linear-gradient(90deg,var(--au-dk),var(--au-hi),var(--au));
+  background-repeat:no-repeat;background-position:0 100%;
+  background-size:0% 1.5px;
+  transition:color .3s ease,background-size .38s cubic-bezier(.22,.8,.28,1),text-shadow .3s ease
+}
+.u-link:hover,.u-link:focus-visible,#fr a:hover,#fr a:focus-visible,.page p a:not(.btn):hover{
+  color:var(--au-hi);
+  background-size:100% 1.5px;
+  text-shadow:0 0 12px var(--au-glow);
+  outline:none
+}
+
+.page{display:none;padding:18px 4vw 84px;max-width:1240px;margin:auto}
+.page.on{display:block;animation:in .85s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(26px);filter:blur(10px)}}
+
+/* 3D Camera Stage */
+#stage{
+  position:relative;height:clamp(390px,68vh,640px);width:100%;
+  border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(210,173,115,.12) 0%,rgba(44,28,54,.20) 40%,transparent 74%);
+  touch-action:pan-y;user-select:none
+}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage.dragging canvas{cursor:grabbing}
+#stage-hint{
+  position:absolute;right:16px;top:14px;z-index:3;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mu);opacity:.72;pointer-events:none;
+  display:flex;align-items:center;gap:8px
+}
+#stage-hint::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--au);box-shadow:0 0 8px var(--au-glow)
+}
+#logo{
+  position:absolute;inset:auto 0 6px;text-align:center;
+  opacity:0;transform:translateY(18px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);
+  pointer-events:none
+}
+#logo.on{opacity:1;transform:none}
+#logo svg{width:40px;fill:none;stroke:var(--au);stroke-width:1.8;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1.8s ease;margin-bottom:2px}
+#logo.on svg{stroke-dashoffset:0}
+#logo h1{font-size:clamp(1.75rem,6.4vw,3.3rem);letter-spacing:.5em;transition:letter-spacing 1.8s cubic-bezier(.2,.7,.2,1);padding-left:.22em;color:var(--tx);line-height:1.08}
+#logo.on h1{letter-spacing:.2em}
+#logo p{color:var(--mu);font-size:.86rem;letter-spacing:.05em;margin-top:3px}
+
+/* Flash overlay on shutter click */
+#flash{
+  position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:radial-gradient(circle at 52% 46%,rgba(255,244,218,.58),rgba(210,173,115,.16) 45%,transparent 75%);
+  opacity:0;transition:opacity .08s ease-out
+}
+#flash.pop{opacity:1;transition:none}
+
+.controls{
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 30px
+}
+button,.btn{
+  position:relative;font:400 15px Jost,sans-serif;
+  background:var(--au);color:var(--bg);border:0;
+  padding:11px 24px;border-radius:30px;text-decoration:none;display:inline-block;
+  letter-spacing:.03em;transition:transform .25s ease,box-shadow .3s ease,background .3s ease,color .3s ease
+}
+button:hover,.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(210,173,115,.28)
+}
+.ghost{
+  background:rgba(210,173,115,.04);color:var(--au);
+  border:1px solid rgba(210,173,115,.55);overflow:hidden
+}
+.ghost::after{
+  content:"";position:absolute;left:18%;right:18%;bottom:5px;height:1.5px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--au-hi),transparent);
+  transform:scaleX(0);transition:transform .35s cubic-bezier(.22,.8,.28,1)
+}
+.ghost:hover{color:var(--au-hi);border-color:var(--au-hi);background:rgba(210,173,115,.1)}
+.ghost:hover::after{transform:scaleX(1)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:28px 0}
+#cats a{text-decoration:none;display:block}
+.shot{
+  aspect-ratio:4/5;position:relative;overflow:hidden;
+  display:flex;align-items:end;padding:18px;color:#fff;border-radius:6px;
+  border:1px solid rgba(210,173,115,.14);transition:border-color .4s ease,box-shadow .4s ease
+}
+.shot:hover,#cats a:hover .shot{
+  border-color:rgba(210,173,115,.55);
+  box-shadow:0 16px 36px rgba(0,0,0,.45)
+}
+.shot i{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 38%,#fff5 0 9%,transparent 40%),linear-gradient(160deg,hsl(var(--h) 30% 48%),#1b1220);
+  transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .8s ease;filter:blur(2px)
+}
+.shot:hover i,#cats a:hover .shot i{transform:scale(1.08);filter:none}
+.shot span{
+  position:relative;font-family:Marcellus,serif;font-size:1.2rem;padding-bottom:4px;letter-spacing:.03em;
+  background-image:linear-gradient(90deg,var(--au-dk),var(--au-hi),var(--au));
+  background-repeat:no-repeat;background-position:0 100%;background-size:0% 1.5px;
+  transition:color .3s ease,background-size .42s cubic-bezier(.22,.8,.28,1)
+}
+.shot:hover span,#cats a:hover .shot span{color:var(--au-hi);background-size:100% 1.5px}
+
+.card{
+  background:var(--card);padding:26px;border-radius:8px;
+  border:1px solid rgba(210,173,115,.1);
+  transition:border-color .35s ease,transform .35s ease
+}
+.card:hover{border-color:rgba(210,173,115,.36);transform:translateY(-2px)}
+.card ul{list-style:none;margin:14px 0 20px;color:var(--mu)}
+.card ul li{padding:3px 0}
+.price{font:2rem Marcellus,serif;color:var(--au)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.frame{
+  aspect-ratio:1;border:16px solid var(--f);outline:1px solid #0006;
+  background:#f8f4ee;padding:24px;box-shadow:0 18px 30px #0007;
+  transition:transform .4s ease,box-shadow .4s ease
+}
+.frame:hover{transform:translateY(-4px);box-shadow:0 24px 40px #0009}
+.frame div{height:100%;background:linear-gradient(150deg,#a9808f,#2d1e33)}
+#fr h3{transition:color .3s ease}
+#fr>div:hover h3{color:var(--au-hi)}
+
+input,select,textarea{
+  width:100%;background:var(--card);color:var(--tx);
+  border:1px solid #8886;border-radius:6px;padding:12px;font:inherit;margin-bottom:12px;
+  transition:border-color .25s ease
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--au)}
+
+details{border-bottom:1px solid #8884;padding:14px 0}
+details summary{
+  list-style:none;display:inline-block;position:relative;padding-bottom:3px;
+  background-image:linear-gradient(90deg,var(--au-dk),var(--au-hi),var(--au));
+  background-repeat:no-repeat;background-position:0 100%;background-size:0% 1.5px;
+  transition:color .3s ease,background-size .38s cubic-bezier(.22,.8,.28,1)
+}
+details summary::-webkit-details-marker{display:none}
+details summary:hover,details[open] summary{color:var(--au-hi);background-size:100% 1.5px}
+details p,details[open]{color:var(--mu)}
+details[open] summary{margin-bottom:6px}
+p.m{color:var(--mu);max-width:60ch}
+
+#wa{position:fixed;right:18px;bottom:18px;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px));z-index:30;background:#1f8f55;color:#fff}
+#wa:hover{box-shadow:0 10px 26px rgba(31,143,85,.38)}
+#iris{position:fixed;inset:0;z-index:40;pointer-events:none;background:#0d090f;clip-path:circle(0 at 50% 50%)}
+#iris.go{animation:iris .9s ease-in-out}
+@keyframes iris{0%{clip-path:circle(0 at 50% 50%)}45%,55%{clip-path:circle(75% at 50% 50%)}100%{clip-path:circle(0 at 50% 50%)}}
+
+/* Refined compact focus-bracket cursor */
+#cur{
+  display:none;position:fixed;left:0;top:0;
+  width:26px;height:26px;margin:-13px;
+  z-index:50;pointer-events:none;
+  will-change:transform;
+  opacity:0;transition:opacity .2s ease
+}
+#cur.vis{opacity:1}
+#cur svg{
+  width:100%;height:100%;fill:none;
+  stroke:var(--au);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 4px rgba(210,173,115,.35));
+  transition:transform .22s cubic-bezier(.22,.8,.28,1),stroke .18s ease,filter .2s ease
+}
+#cur svg circle{fill:var(--au);stroke:none;transition:fill .18s ease,transform .22s ease;transform-origin:center}
+#cur.hov svg{transform:scale(1.24);stroke:var(--au-hi);filter:drop-shadow(0 0 7px rgba(243,215,160,.55))}
+#cur.hov svg circle{fill:var(--au-hi)}
+#cur.af svg{transform:scale(.72);stroke:#63e08c;filter:drop-shadow(0 0 7px rgba(99,224,140,.6))}
+#cur.af svg circle{fill:#63e08c}
+@media(pointer:fine){body,a,button,summary,#stage canvas{cursor:none}#cur{display:block}}
+@media(prefers-reduced-motion:reduce){.page.on,#iris.go{animation:none}}
+@media(max-width:640px){#stage{height:68vh;min-height:400px}#stage-hint{display:none}}
+</style>
+</head>
+<body>
+<nav>
+  <b>Lumora</b>
+  <a href="#home">Home</a>
+  <a href="#baby">Baby</a>
+  <a href="#wedding">Wedding</a>
+  <a href="#candid">Candid</a>
+  <a href="#outdoor">Outdoor</a>
+  <a href="#frames">Frames</a>
+  <a href="#packages">Packages</a>
+  <a href="#contact">Contact</a>
+</nav>
+<main>
+  <section class="page" id="home">
+    <div id="stage">
+      <div id="stage-hint">Drag to inspect 3D</div>
+      <div id="flash"></div>
+      <div id="logo">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M32 3L45 27M57 17L44 41M57 47H30M32 61L19 37M7 47L20 23M7 17H34"/></svg>
+        <h1>LUMORA</h1>
+        <p>Studios. Photographs that stay with your family.</p>
+      </div>
+    </div>
+    <p class="controls">
+      <button id="again" class="ghost">Assemble again</button>
+      <button id="explode" class="ghost">Exploded view</button>
+      <a class="btn" href="#packages">See packages</a>
+    </p>
+    <div class="grid" id="cats"></div>
+    <h2>About the studio</h2>
+    <p class="m">Sample text: we photograph babies, weddings and families with natural light and a calm approach. Replace this with your story, team and years of experience.</p>
+    <div class="grid">
+      <div class="card"><h3>1. Book</h3>Tell us the date and the occasion.</div>
+      <div class="card"><h3>2. Shoot</h3>We plan the look and capture the day.</div>
+      <div class="card"><h3>3. Deliver</h3>Edited gallery, album and frames.</div>
+    </div>
+    <h2>Client words</h2>
+    <p class="m">Placeholder: add real reviews from your clients here.</p>
+  </section>
+  <div id="galleries"></div>
+  <section class="page" id="frames"><h2>Frames</h2><p class="m">Sample sizes and prices.</p><div class="grid" id="fr"></div></section>
+  <section class="page" id="packages"><h2>Packages</h2><p class="m">Sample prices. Change them to yours.</p><div class="tabs" id="tabs"></div><div class="grid" id="pk"></div></section>
+  <section class="page" id="contact">
+    <h2>Enquire on WhatsApp</h2>
+    <div style="max-width:520px">
+      <input id="nm" placeholder="Your name">
+      <select id="sv"></select>
+      <input id="dt" type="date" aria-label="Event date">
+      <textarea id="ms" rows="3" placeholder="Anything we should know?"></textarea>
+      <button id="send">Send on WhatsApp</button>
+    </div>
+    <h3 style="margin-top:40px">Questions</h3>
+    <details><summary>How early should we book?</summary>For weddings, 2 to 3 months ahead is a good start.</details>
+    <details><summary>When do we get photos?</summary>Sample: 2 to 4 weeks after the shoot.</details>
+    <details><summary>Is an advance needed?</summary>Sample: 30% confirms your date.</details>
+    <p class="m" style="margin-top:24px">Studio address, phone, email, Instagram and map go here.</p>
+  </section>
+</main>
+<a id="wa" class="btn" target="_blank" rel="noopener">WhatsApp</a>
+<div id="iris"></div>
+<div id="cur">
+  <svg viewBox="0 0 28 28">
+    <path d="M2.5 9V3.2c0-.4.3-.7.7-.7H9M19 2.5h5.8c.4 0 .7.3.7.7V9M25.5 19v5.8c0 .4-.3.7-.7.7H19M9 25.5H3.2c-.4 0-.7-.3-.7-.7V19"/>
+    <circle cx="14" cy="14" r="1.45"/>
+  </svg>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const PHONE='910000000000',$=s=>document.querySelector(s);
+const wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
+$('#wa').href=wa('Hi Lumora, I would like to enquire about a shoot.');
+const G={
+  baby:['Baby shoots',20,['Newborn','Six months','First birthday','With parents','Cake smash','Siblings']],
+  wedding:['Wedding',345,['Muhurtham','Bride portrait','Groom portrait','Rituals','Reception','Couple']],
+  candid:['Candids',270,['Laughter','Happy tears','Family','Friends','Quiet moments','Dance']],
+  outdoor:['Outdoor shoots',160,['Beach','Hills','Heritage','Golden hour','Garden','City night']]
+};
+const shot=(h,t)=>`<div class="shot" style="--h:${h}"><i></i><span>${t}</span></div>`;
+for(const [k,[n,h,l]] of Object.entries(G)){
+  $('#galleries').innerHTML+=`<section class="page" id="${k}"><h2>${n}</h2><p class="m">Placeholder frames, ready for your photos.</p><div class="grid">${l.map((t,i)=>shot(h+i*9,t)).join('')}</div><a class="btn" href="#contact">Enquire about ${n.toLowerCase()}</a></section>`;
+  $('#cats').innerHTML+=`<a href="#${k}">${shot(h,n)}</a>`;
+  $('#sv').add(new Option(n));
+}
+$('#sv').add(new Option('Frames'));
+$('#fr').innerHTML=[
+  ['Walnut','#5a3a26','8×10 in','1,200'],
+  ['Matte black','#141215','12×18 in','2,200'],
+  ['Champagne gold','#b8955c','16×24 in','3,800'],
+  ['Ivory','#ddd3c2','20×30 in','5,500']
+].map(f=>`<div><div class="frame" style="--f:${f[1]}"><div></div></div><h3 style="margin-top:14px">${f[0]}</h3><p>${f[2]}, ₹${f[3]}</p><a class="u-link" target="_blank" rel="noopener" href="${wa('I want the '+f[0]+' frame, '+f[2])}">Order this frame</a></div>`).join('');
+
+const P={
+  Wedding:[
+    ['Silver','35,000','1 photographer|1 day|300 edited photos|1 album'],
+    ['Gold','65,000','Photo and video|Candid coverage|500 edited photos|2 albums'],
+    ['Platinum','1,20,000','2 day coverage|Drone and film|Outdoor couple shoot|Albums and frame']
+  ],
+  Baby:[
+    ['Little','5,000','1 hour|1 theme|15 edited photos'],
+    ['Bloom','9,000','2 hours|3 themes|35 edited photos|1 frame'],
+    ['Story','16,000','Half day|5 themes|70 edited photos|Album']
+  ],
+  Outdoor:[
+    ['Mini','8,000','2 hours|1 location|30 edited photos'],
+    ['Classic','15,000','4 hours|2 locations|60 edited photos'],
+    ['Grand','28,000','Full day|Short film|120 edited photos']
+  ]
+};
+function pk(k){
+  $('#pk').innerHTML=P[k].map(p=>`<div class="card"><h3>${p[0]}</h3><div class="price">₹${p[1]}</div><ul><li>${p[2].split('|').join('<li>')}</ul><a class="btn" target="_blank" rel="noopener" href="${wa('I am interested in the '+k+' '+p[0]+' package')}">Choose ${p[0]}</a></div>`).join('');
+  [...$('#tabs').children].forEach(b=>b.className=b.textContent==k?'':'ghost');
+}
+Object.keys(P).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>pk(k);$('#tabs').append(b)});
+pk('Wedding');
+$('#send').onclick=()=>window.open(wa(`Name: ${$('#nm').value}\nService: ${$('#sv').value}\nDate: ${$('#dt').value}\n${$('#ms').value}`),'_blank');
+
+let first=1;
+function route(){
+  const id=location.hash.slice(1),el=document.getElementById(id),p=el&&el.classList.contains('page')?id:'home';
+  const show=()=>{
+    document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==p));
+    document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+p));
+    scrollTo(0,0);
+  };
+  if(first){first=0;show();}
+  else{const i=$('#iris');i.classList.remove('go');void i.offsetWidth;i.classList.add('go');setTimeout(show,400);}
+}
+addEventListener('hashchange',route);
+route();
+
+/* Compact focus-bracket cursor */
+const cur=$('#cur');
+let afTimer=0;
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  cur.classList.add('vis');
+  cur.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
+  cur.classList.toggle('hov',!!e.target.closest('a,button,.shot,summary,input,select,textarea'));
+});
+document.addEventListener('pointerleave',()=>cur.classList.remove('vis'));
+document.addEventListener('pointerenter',()=>cur.classList.add('vis'));
+addEventListener('pointerdown',()=>{
+  clearTimeout(afTimer);
+  cur.classList.add('af');
+  afTimer=setTimeout(()=>cur.classList.remove('af'),400);
+});
+
+/* ============================================================
+   Photorealistic 3D Full-Frame Mirrorless Camera (Three.js r128)
+   ============================================================ */
+try{
+const T=THREE;
+const st=$('#stage');
+const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=T.sRGBEncoding;
+R.toneMapping=T.ACESFilmicToneMapping;
+R.toneMappingExposure=1.02;
+st.prepend(R.domElement);
+
+const maxAniso=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():4);
+const S=new T.Scene();
+const C=new T.PerspectiveCamera(28,1,.1,100);
+const rig=new T.Group();
+const cam=new T.Group();
+rig.add(cam);
+S.add(rig);
+
+/* High-Contrast Studio Strip-Light Environment (keeps anodized black deep & rich!) */
+const env=new T.Scene();
+env.background=new T.Color(0x050407);
+const softbox=(x,y,z,w,h,hex,int=1)=>{
+  const col=new T.Color(hex).multiplyScalar(int);
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));
+  m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m);
+};
+softbox(0,11,3.5,11,1.8,0xfff3dc,2.8);    // crisp narrow overhead strip light
+softbox(-10,2.5,5,2.2,9,0xffdaa0,2.4);    // warm champagne-gold left edge kicker
+softbox(10,3,4,2.0,8,0xdbe9ff,2.0);       // cool crisp right edge kicker
+softbox(2.5,1.2,12,2.6,1.6,0xffffff,1.8); // tight front glass catchlight
+softbox(-3.2,2.2,10,1.0,4.5,0xc6f2ff,1.5);// razor diagonal optic glint
+softbox(0,-8,2,14,9,0x140e18,.7);         // deep moody floor bounce
+softbox(0,5,-10,10,2.2,0xf0d29c,2.1);     // golden backlight rim strip
+softbox(7,-2,-8,2.2,5,0xaac0ee,1.2);      // subtle cool rear rim
+const pmrem=new T.PMREMGenerator(R);
+pmrem.compileEquirectangularShader();
+S.environment=pmrem.fromScene(env,.03).texture;
+pmrem.dispose();
+
+/* Sculpted Low-Key Studio Lights */
+const hemi=new T.HemisphereLight(0xf3ece4,0x0c080e,.26);
+const key=new T.DirectionalLight(0xfff1dc,1.25);key.position.set(4.5,6.8,7.5);
+const rim=new T.DirectionalLight(0xe5c182,1.9);rim.position.set(-7,3.2,-4);
+const fill=new T.DirectionalLight(0xaac4f0,.42);fill.position.set(6,1.2,3);
+const glassGlint=new T.PointLight(0xd9e8ff,.65,14);glassGlint.position.set(1.5,1.8,6.5);
+S.add(hemi,key,rim,fill,glassGlint);
+
+/* Procedural Canvas Texture Helpers */
+const mkTex=(w,h,draw,repeat=false)=>{
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new T.CanvasTexture(c);
+  t.anisotropy=maxAniso;
+  if(repeat){t.wrapS=t.wrapT=T.RepeatWrapping;}
+  return t;
+};
+
+/* 1. Pebble Leatherette (bump + subtle albedo + roughness) */
+const leatherCells=(()=>{
+  const pts=[];
+  for(let i=0;i<540;i++)pts.push([Math.random()*256,Math.random()*256,5.5+Math.random()*4.5]);
+  return pts;
+})();
+const leatherBump=mkTex(256,256,(g)=>{
+  g.fillStyle='#1c1c1c';g.fillRect(0,0,256,256);
+  for(const [x,y,r] of leatherCells){
+    for(const ox of [-256,0,256])for(const oy of [-256,0,256]){
+      if(x+ox+r<0||x+ox-r>256||y+oy+r<0||y+oy-r>256)continue;
+      const gr=g.createRadialGradient(x+ox-r*.2,y+oy-r*.2,r*.08,x+ox,y+oy,r);
+      gr.addColorStop(0,'#e6e6e6');gr.addColorStop(.55,'#9c9c9c');gr.addColorStop(1,'#161616');
+      g.fillStyle=gr;g.beginPath();g.arc(x+ox,y+oy,r,0,Math.PI*2);g.fill();
+    }
+  }
+},true);
+leatherBump.repeat.set(2.4,2.4);
+
+/* 2. Brushed Anodized Magnesium / Metal Texture */
+const brushedMetal=mkTex(512,512,(g,w,h)=>{
+  g.fillStyle='#808080';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y++){
+    const v=116+Math.floor(Math.random()*26);
+    g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(0,y,w,1);
+  }
+  for(let i=0;i<1600;i++){
+    g.fillStyle=`rgba(255,255,255,${Math.random()*.06})`;
+    g.fillRect(Math.random()*w,Math.random()*h,15+Math.random()*70,1);
+  }
+},true);
+
+/* 3. Radial Brushed Metal (for dials & flanges) */
+const radialBrush=mkTex(512,512,(g,w,h)=>{
+  const cx=w/2,cy=h/2;
+  g.fillStyle='#888';g.fillRect(0,0,w,h);
+  for(let r=4;r<cx;r+=1.5){
+    const v=115+Math.floor(Math.sin(r*.7)*14+Math.random()*18);
+    g.strokeStyle=`rgb(${v},${v},${v})`;g.lineWidth=1.2;
+    g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.stroke();
+  }
+});
+
+/* 4. Mode Dial Top Texture */
+const modeDialTex=mkTex(512,512,(g,w,h)=>{
+  const cx=w/2,cy=h/2;
+  g.fillStyle='#141418';g.fillRect(0,0,w,h);
+  const gr=g.createRadialGradient(cx,cy,20,cx,cy,250);
+  gr.addColorStop(0,'#2b2b31');gr.addColorStop(.78,'#16161b');gr.addColorStop(1,'#0c0c10');
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,252,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=3;
+  g.beginPath();g.arc(cx,cy,232,0,Math.PI*2);g.stroke();
+  g.beginPath();g.arc(cx,cy,105,0,Math.PI*2);g.stroke();
+  const labels=['M','S','A','P','AUTO','SCN','S&Q','C1','C2','C3'];
+  labels.forEach((txt,i)=>{
+    const a=(i/labels.length)*Math.PI*2 - Math.PI/2;
+    g.save();g.translate(cx+Math.cos(a)*168,cy+Math.sin(a)*168);
+    g.rotate(a+Math.PI/2);
+    g.fillStyle=txt==='M'||txt==='AUTO'?'#e7c98f':'#ecebe6';
+    g.font=(txt.length>2?'500 32px':'600 48px')+' Jost, sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillText(txt,0,0);g.restore();
+  });
+  g.fillStyle='#232328';g.beginPath();g.arc(cx,cy,76,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(210,173,115,.5)';g.lineWidth=3;g.stroke();
+});
+
+/* 5. Exposure Compensation Dial Texture */
+const expDialTex=mkTex(512,512,(g,w,h)=>{
+  const cx=w/2,cy=h/2;
+  g.fillStyle='#141418';g.fillRect(0,0,w,h);
+  const gr=g.createRadialGradient(cx,cy,15,cx,cy,250);
+  gr.addColorStop(0,'#2e2e34');gr.addColorStop(1,'#101014');
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,250,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(255,255,255,.15)';g.lineWidth=3;
+  g.beginPath();g.arc(cx,cy,228,0,Math.PI*2);g.stroke();
+  for(let i=0;i<24;i++){
+    const a=(i/24)*Math.PI*2;
+    const major=i%3===0;
+    g.save();g.translate(cx,cy);g.rotate(a);
+    g.fillStyle=i===0?'#d94b43':'#eae7df';
+    g.fillRect(-3,major?-212:-204,major?6:3,major?24:14);
+    if(major){
+      const vals=['0','+1','+2','+3','±','-3','-2','-1'];
+      g.fillStyle=i===0?'#e7c98f':'#eceae4';
+      g.font='500 40px Jost, sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.fillText(vals[i/3],0,-152);
+    }
+    g.restore();
+  }
+});
+
+/* 6. Top Monochrome OLED Status Screen */
+const topLcdTex=mkTex(512,256,(g,w,h)=>{
+  g.fillStyle='#080a0d';g.fillRect(0,0,w,h);
+  g.strokeStyle='#1d232b';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);
+  g.fillStyle='#dceeff';
+  g.font='500 32px Jost, sans-serif';g.fillText('M   RAW   AF-C',32,56);
+  g.font='600 84px Jost, sans-serif';g.fillText('1/250',30,152);
+  g.font='500 58px Jost, sans-serif';g.fillStyle='#f0d49c';g.fillText('F1.4',310,148);
+  g.font='400 34px Jost, sans-serif';g.fillStyle='#b8d0e6';g.fillText('ISO 100   +0.0',32,216);
+  g.strokeStyle='#6be094';g.lineWidth=4;g.strokeRect(410,188,62,28);
+  g.fillStyle='#6be094';g.fillRect(416,194,44,16);g.fillRect(472,196,6,12);
+});
+
+/* 7. Rear Live-View LCD Display Texture */
+const rearLcdTex=mkTex(1024,680,(g,w,h)=>{
+  const bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#2a1b2b');bg.addColorStop(.45,'#5e3b3f');bg.addColorStop(.78,'#c88e5b');bg.addColorStop(1,'#18111c');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  // Subtle golden-hour bokeh light circles
+  [[240,210,110,.14],[640,260,150,.18],[760,170,70,.16],[480,310,210,.12]].forEach(([x,y,r,a])=>{
+    const br=g.createRadialGradient(x,y,0,x,y,r);
+    br.addColorStop(0,`rgba(255,222,165,${a})`);br.addColorStop(1,'transparent');
+    g.fillStyle=br;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  });
+  // Rule of thirds grid
+  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=2;
+  g.beginPath();
+  g.moveTo(w/3,70);g.lineTo(w/3,h-90);g.moveTo(w*2/3,70);g.lineTo(w*2/3,h-90);
+  g.moveTo(40,h/3);g.lineTo(w-40,h/3);g.moveTo(40,h*2/3);g.lineTo(w-40,h*2/3);
+  g.stroke();
+  // Focus bracket box
+  const fx=540,fy=300,fs=108;
+  g.strokeStyle='#63e08c';g.lineWidth=5;
+  g.beginPath();
+  g.moveTo(fx,fy+28);g.lineTo(fx,fy);g.lineTo(fx+28,fy);
+  g.moveTo(fx+fs-28,fy);g.lineTo(fx+fs,fy);g.lineTo(fx+fs,fy+28);
+  g.moveTo(fx+fs,fy+fs-28);g.lineTo(fx+fs,fy+fs);g.lineTo(fx+fs-28,fy+fs);
+  g.moveTo(fx+28,fy+fs);g.lineTo(fx,fy+fs);g.lineTo(fx,fy+fs-28);
+  g.stroke();
+  // Top & bottom translucent HUD bars
+  g.fillStyle='rgba(8,6,12,.68)';g.fillRect(0,0,w,64);g.fillRect(0,h-84,w,84);
+  g.fillStyle='#f4ede4';g.font='500 28px Jost, sans-serif';
+  g.fillText('M    RAW    4K 60p    AF-C    EYE',34,42);
+  g.fillStyle='#63e08c';g.fillText('94%',w-116,42);
+  g.strokeStyle='#63e08c';g.lineWidth=3;g.strokeRect(w-180,20,52,24);g.fillRect(w-176,24,42,16);
+  g.fillStyle='#f4ede4';g.font='500 40px Jost, sans-serif';
+  g.fillText('1/250',44,h-28);g.fillStyle='#f0d49c';g.fillText('F1.4',220,h-28);
+  g.fillStyle='#f4ede4';g.fillText('ISO 100',370,h-28);g.fillText('±0.0',580,h-28);
+  // Mini histogram
+  g.fillStyle='rgba(255,255,255,.55)';
+  for(let i=0;i<28;i++){
+    const bh=8+Math.round(Math.sin(i*.28)*18+Math.sin(i*.62)*10+12);
+    g.fillRect(w-210+i*6,h-22-bh,4,bh);
+  }
+});
+
+/* 8. Full-Frame CMOS Iridescent Sensor Texture */
+const sensorTex=mkTex(512,340,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,w,h);
+  gr.addColorStop(0,'#0e2d3b');gr.addColorStop(.28,'#265b6b');
+  gr.addColorStop(.52,'#4b2e5e');gr.addColorStop(.78,'#1b594b');gr.addColorStop(1,'#0d1e2b');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  // Subtle micro-lens grid
+  g.strokeStyle='rgba(170,255,235,.1)';g.lineWidth=1;
+  for(let x=0;x<w;x+=12){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+  for(let y=0;y<h;y+=12){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+  // Specular rainbow diagonal sheen
+  const sh=g.createLinearGradient(w*.15,0,w*.85,h);
+  sh.addColorStop(0,'transparent');sh.addColorStop(.45,'rgba(120,255,215,.22)');
+  sh.addColorStop(.55,'rgba(220,145,255,.2)');sh.addColorStop(1,'transparent');
+  g.fillStyle=sh;g.fillRect(0,0,w,h);
+});
+
+/* 9. Lens Barrel Engraved Scale Texture */
+const barrelScaleTex=mkTex(2048,256,(g,w,h)=>{
+  g.fillStyle='#131317';g.fillRect(0,0,w,h);
+  // Subtle horizontal machining grain
+  for(let y=0;y<h;y++){
+    const v=16+Math.floor(Math.random()*8);
+    g.fillStyle=`rgb(${v},${v},${v+3})`;g.fillRect(0,y,w,1);
+  }
+  // Thin gold hairline accents
+  g.fillStyle='#c9a366';g.fillRect(0,12,w,4);g.fillRect(0,h-16,w,4);
+  // Top focal length & brand engraving (positioned for camera front-top)
+  g.fillStyle='#ece8e0';g.font='500 54px Jost, sans-serif';g.textAlign='center';
+  g.fillText('LUMORA   50mm   1:1.4   PRO',w*.5,112);
+  g.fillStyle='#d2ad73';g.font='500 32px Jost, sans-serif';
+  g.fillText('ASPHERICAL  ·  ED  ·  OPTICAL STABILIZER',w*.5,168);
+  // Distance & aperture ticks wrapped around
+  const aps=['1.4','2','2.8','4','5.6','8','11','16'];
+  for(let i=0;i<64;i++){
+    const x=(i/64)*w;
+    g.fillStyle=i%8===0?'#d2ad73':'#77757e';
+    g.fillRect(x,196,i%8===0?4:2,i%8===0?30:16);
+  }
+  aps.forEach((a,i)=>{
+    const x=w*.06+i*(w*.042);
+    g.fillStyle=a==='1.4'?'#e7c98f':'#d8d5cf';
+    g.font='500 36px Jost, sans-serif';g.textAlign='center';
+    g.fillText(a,x,126);
+  });
+  // Right-side focal distance window markings
+  g.fillStyle='#86e3ff';g.font='400 30px Jost, sans-serif';
+  g.fillText('∞   3   1.5   1   0.7   0.45 m',w*.84,126);
+  g.fillStyle='#c8373e';g.beginPath();g.arc(w*.24,205,12,0,Math.PI*2);g.fill();
+});
+
+/* 10. Front Lens Bezel Engraved Ring Texture (both top & bottom arcs read upright!) */
+const frontRingTex=mkTex(1024,1024,(g,w,h)=>{
+  const cx=w/2,cy=h/2;
+  g.fillStyle='#08080b';g.fillRect(0,0,w,h);
+  // Concentric light-trap micro-grooves
+  for(let r=345;r<495;r+=4){
+    g.strokeStyle=r%8===0?'rgba(255,255,255,.045)':'rgba(0,0,0,.7)';
+    g.lineWidth=1.8;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.stroke();
+  }
+  const drawArcText=(str,rad,startA,stepA,col,font,flipBottom=false)=>{
+    g.save();g.font=font;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+    for(let i=0;i<str.length;i++){
+      const a=startA+i*stepA;
+      g.save();g.translate(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad);
+      g.rotate(flipBottom?(a-Math.PI/2):(a+Math.PI/2));
+      g.fillText(str[i],0,0);g.restore();
+    }
+    g.restore();
+  };
+  drawArcText('LUMORA  OPTICS  ·  FE 50mm  1:1.4  GM',432,-Math.PI*.84,.058,'#e8e4dc','500 32px Jost, sans-serif',false);
+  drawArcText('ASPHERICAL  ·  NANO AR II  ·  Ø77mm',432,Math.PI*.82,-.058,'#d6b274','500 28px Jost, sans-serif',true);
+  // Subtle gold inner rim line
+  g.strokeStyle='rgba(210,173,115,.68)';g.lineWidth=3;
+  g.beginPath();g.arc(cx,cy,372,0,Math.PI*2);g.stroke();
+});
+
+/* 10b. Rear Control Wheel / D-Pad Painted Legend Texture */
+const dpadTex=mkTex(256,256,(g,w,h)=>{
+  const cx=w/2,cy=h/2;
+  g.fillStyle='#141418';g.fillRect(0,0,w,h);
+  g.strokeStyle='#34353c';g.lineWidth=4;
+  g.beginPath();g.arc(cx,cy,112,0,Math.PI*2);g.stroke();
+  g.strokeStyle='#24252a';g.lineWidth=2;
+  g.beginPath();g.arc(cx,cy,56,0,Math.PI*2);g.stroke();
+  g.fillStyle='#d8d5ce';g.font='500 22px Jost, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText('DISP',cx,38);g.fillText('ISO',cx,218);
+  g.fillText('WB',42,cy);g.fillText('AF',214,cy);
+});
+
+/* 10c. Tiny Rear Button Icon Cap Generator */
+const mkBtnTex=(label,col='#dedad2')=>mkTex(128,128,(g,w,h)=>{
+  g.fillStyle='#17171c';g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=4;
+  g.beginPath();g.arc(64,64,58,0,Math.PI*2);g.stroke();
+  g.fillStyle=col;g.font=(label.length>2?'600 28px':'600 42px')+' Jost, sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText(label,64,66);
+});
+
+/* 11. Camera Body Front Branding Badges */
+const logoBadgeTex=mkTex(512,128,(g,w,h)=>{
+  g.clearRect(0,0,w,h);
+  g.fillStyle='#efd6a4';g.font='400 78px Marcellus, serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText('LUMORA',w/2,h/2+4);
+});
+const modelBadgeTex=mkTex(256,96,(g,w,h)=>{
+  g.clearRect(0,0,w,h);
+  g.fillStyle='#e8e4dc';g.font='500 42px Jost, sans-serif';
+  g.textAlign='left';g.textBaseline='middle';g.fillText('L1',12,48);
+  g.fillStyle='#d2ad73';g.font='500 28px Jost, sans-serif';
+  g.fillText('PRO',74,50);
+});
+
+/* 12. Soft Ground Contact Shadow Texture */
+const shadowTex=mkTex(512,512,(g,w,h)=>{
+  const gr=g.createRadialGradient(w/2,h/2,20,w/2,h/2,240);
+  gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.5,'rgba(0,0,0,.22)');gr.addColorStop(1,'transparent');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+});
+
+/* 13. Subtle AR Glass Multi-Coating Reflection Texture */
+const arSheenTex=mkTex(512,512,(g,w,h)=>{
+  g.clearRect(0,0,w,h);
+  const gr=g.createRadialGradient(w*.34,h*.3,8,w*.5,h*.5,w*.48);
+  gr.addColorStop(0,'rgba(145,255,220,.38)');
+  gr.addColorStop(.26,'rgba(130,170,255,.22)');
+  gr.addColorStop(.58,'rgba(198,110,255,.16)');
+  gr.addColorStop(1,'rgba(18,10,36,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(w/2,h/2,w*.48,0,Math.PI*2);g.fill();
+  // Crisp softbox glint dots
+  const gl=(x,y,r,c)=>{
+    const rg=g.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,c);rg.addColorStop(1,'transparent');
+    g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  };
+  gl(w*.33,h*.28,44,'rgba(255,252,240,.65)');
+  gl(w*.66,h*.71,28,'rgba(135,235,255,.38)');
+  gl(w*.28,h*.64,22,'rgba(225,140,255,.3)');
+});
+
+/* PBR Material Palette — Deep Obsidian Anodized Magnesium + Champagne Gold */
+const M=(color,metalness,roughness,extra)=>new T.MeshStandardMaterial(Object.assign({color,metalness,roughness},extra));
+const bodyMat=M(0x0c0c0f,.62,.40,{bumpMap:brushedMetal,bumpScale:.005,envMapIntensity:.55});
+const topPlateMat=M(0x101014,.74,.30,{bumpMap:brushedMetal,bumpScale:.007,envMapIntensity:.68});
+const darkAnod=M(0x0a0a0d,.64,.38,{envMapIntensity:.55});
+const matteBaffle=M(0x040406,.05,.96,{side:T.DoubleSide});
+const leatherMat=M(0x08080a,.04,.88,{bumpMap:leatherBump,bumpScale:.024,envMapIntensity:.28});
+const rubberMat=M(0x0a0a0d,.04,.90,{envMapIntensity:.22});
+const steelMat=M(0xadb0b8,.96,.24,{bumpMap:radialBrush,bumpScale:.004,envMapIntensity:.98});
+const darkSteel=M(0x23242a,.86,.30,{envMapIntensity:.68});
+const goldMat=M(0xd6b06e,.96,.24,{envMapIntensity:1.15});
+const copperMat=M(0xa66335,.90,.32,{envMapIntensity:.95});
+const redMat=M(0xb8222c,.22,.38);
+const irisBladeMat=M(0x0c0c10,.45,.62,{side:T.DoubleSide,envMapIntensity:.45});
+const barrelTexMat=new T.MeshStandardMaterial({map:barrelScaleTex,metalness:.48,roughness:.40,side:T.DoubleSide,envMapIntensity:.65});
+
+const glassFront=new T.MeshPhysicalMaterial({
+  color:0x050914,metalness:.12,roughness:.025,
+  clearcoat:1,clearcoatRoughness:.018,reflectivity:1,
+  transparent:true,opacity:.48,envMapIntensity:1.15,depthWrite:false
+});
+const glassMid=new T.MeshPhysicalMaterial({
+  color:0x1b0b28,metalness:.16,roughness:.03,
+  clearcoat:1,clearcoatRoughness:.025,reflectivity:1,
+  transparent:true,opacity:.42,envMapIntensity:1.05,depthWrite:false
+});
+const glassRear=new T.MeshPhysicalMaterial({
+  color:0x082620,metalness:.16,roughness:.03,
+  clearcoat:1,clearcoatRoughness:.025,reflectivity:1,
+  transparent:true,opacity:.46,envMapIntensity:1.0,depthWrite:false
+});
+
+/* Geometry Helpers */
+const mesh=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);return o;};
+const rbox=(w,h,d,r,m,x=0,y=0,z=0,bv=.05)=>{
+  const s=new T.Shape(),a=w/2-r,b=h/2-r;
+  s.absarc(a,b,r,0,Math.PI/2);
+  s.absarc(-a,b,r,Math.PI/2,Math.PI);
+  s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);
+  s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);
+  const g=new T.ExtrudeGeometry(s,{depth:Math.max(.01,d-bv*2),bevelSize:bv,bevelThickness:bv,bevelSegments:4,curveSegments:14});
+  g.translate(0,0,-(Math.max(.01,d-bv*2))/2);
+  return mesh(g,m,x,y,z);
+};
+const cyl=(r,h,m,x=0,y=0,z=0,front=false,seg=64)=>{
+  const o=mesh(new T.CylinderGeometry(r,r,h,seg),m,x,y,z);
+  if(front)o.rotation.x=Math.PI/2;
+  return o;
+};
+const ring=(r,t,m,z=0,seg=96)=>mesh(new T.TorusGeometry(r,t,18,seg),m,0,0,z);
+const tube=(r,len,m,z=0,seg=80)=>{
+  const o=mesh(new T.CylinderGeometry(r,r,len,seg,1,true),m,0,0,z);
+  o.rotation.x=Math.PI/2;return o;
+};
+const knurlRing=(r,len,z,count,ribW=.032,ribD=.028,mat=rubberMat,axisZ=true,y=0,x=0)=>{
+  const g=new T.Group();
+  if(axisZ){
+    const core=cyl(r-.01,len,mat,x,y,z,true,64);g.add(core);
+    for(let i=0;i<count;i++){
+      const a=i/count*Math.PI*2;
+      const b=mesh(new T.BoxGeometry(ribW,ribD,len*.9),mat,x+Math.cos(a)*r,y+Math.sin(a)*r,z);
+      b.rotation.z=a+Math.PI/2;g.add(b);
+    }
+  }else{
+    const core=cyl(r-.008,len,mat,x,y,z,false,64);g.add(core);
+    for(let i=0;i<count;i++){
+      const a=i/count*Math.PI*2;
+      const b=mesh(new T.BoxGeometry(ribW,len*.86,ribD),mat,x+Math.cos(a)*r,y,z+Math.sin(a)*r);
+      b.rotation.y=-a+Math.PI/2;g.add(b);
+    }
+  }
+  return g;
+};
+const makeOpticCap=(radius,depth,mat,z,bulge=.16)=>{
+  const pts=[];const steps=24;
+  for(let i=0;i<=steps;i++){
+    const u=i/steps;
+    const r=u*radius;
+    const y=Math.sqrt(Math.max(0,1-u*u))*bulge;
+    pts.push(new T.Vector2(r,y));
+  }
+  const g=new T.LatheGeometry(pts,64);
+  g.rotateX(Math.PI/2);
+  const o=mesh(g,mat,0,0,z);
+  return o;
+};
+const makePetalHood=(rBack,rFront,len,wall=.055)=>{
+  const segR=128,segH=12;
+  const g=new T.CylinderGeometry(rFront,rBack,len,segR,segH,true);
+  const pos=g.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const vx=pos.getX(i),vy=pos.getY(i),vz=pos.getZ(i);
+    const t=(vy+len/2)/len; // 0=back mount, 1=front scalloped petal edge
+    const ang=Math.atan2(vz,vx);
+    // Pronounced top & bottom petals (|sin| -> 1) and deep side cutouts (|cos| -> 1)
+    const wave=Math.pow(Math.abs(Math.sin(ang)),2.0);
+    const petalExt=.52*wave;
+    const ny=-len/2 + t*(len+petalExt);
+    // Gentle outward flare along petals
+    const flare=1 + .05*t*wave;
+    pos.setX(i,vx*flare);
+    pos.setZ(i,vz*flare);
+    pos.setY(i,ny);
+  }
+  g.computeVertexNormals();
+  g.rotateX(Math.PI/2);
+  const outer=new T.Mesh(g,rubberMat);
+  // Inner matte ribbed anti-flare liner
+  const gi=g.clone();
+  const pi=gi.attributes.position;
+  for(let i=0;i<pi.count;i++){
+    const vx=pi.getX(i),vy=pi.getY(i),rad=Math.hypot(vx,vy);
+    const s=(rad-wall)/rad;
+    pi.setX(i,vx*s);pi.setY(i,vy*s);
+  }
+  gi.computeVertexNormals();
+  const inner=new T.Mesh(gi,matteBaffle);
+  const hood=new T.Group();
+  hood.add(outer,inner,ring(rBack,.032,darkAnod,-len/2+.02,96));
+  return hood;
+};
+
+/* Assembly Registration */
+const parts=[];
+const LX=0.30; // Lens optical center X (viewer-right side of grip)
+const LY=-0.04;
+const add=(t,from,rotFrom,...objs)=>{
+  const g=new T.Group();
+  objs.forEach(o=>g.add(o));
+  cam.add(g);
+  parts.push({g,t,from:new T.Vector3(...from),rotFrom:new T.Euler(...(rotFrom||[0,0,0]))});
+  return g;
+};
+const addLens=(t,dz,twist=0,...objs)=>{
+  objs.forEach(o=>{o.position.x+=LX;o.position.y+=LY;});
+  const g=new T.Group();
+  objs.forEach(o=>g.add(o));
+  cam.add(g);
+  // Pivot twist cleanly around optical axis
+  parts.push({g,t,from:new T.Vector3(0,0,dz),rotFrom:new T.Euler(0,0,0),twist,pivotX:LX,pivotY:LY});
+  return g;
+};
+
+/* Soft contact ground shadow under camera */
+const groundShadow=mesh(new T.PlaneGeometry(8.5,6.2),new T.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:.65,depthWrite:false}),.1,-1.88,.8);
+groundShadow.rotation.x=-Math.PI/2;
+cam.add(groundShadow);
+
+/* 1. Magnesium Alloy Core Chassis + Bottom Tripod Plate */
+const baseChassis=new T.Group();
+baseChassis.add(rbox(4.36,2.38,1.08,.24,bodyMat,0,-.02,0,.07));
+baseChassis.add(rbox(4.42,.20,1.12,.22,topPlateMat,0,1.14,0,.04)); // top magnesium plate
+baseChassis.add(rbox(4.24,.16,1.04,.20,darkSteel,0,-1.18,0,.03)); // machined bottom plate
+// Brass 1/4"-20 tripod socket on bottom
+const tripodRing=cyl(.21,.05,steelMat,LX,-1.27,0,false,32);
+const tripodHole=cyl(.12,.06,matteBaffle,LX,-1.275,0,false,24);
+// Battery door seam accent on bottom left
+const battSeam=rbox(1.1,.02,.72,.08,darkAnod,-1.48,-1.26,0,.01);
+// Model badge L1 PRO on front right-lower face
+const modelBadge=mesh(new T.PlaneGeometry(.62,.23),new T.MeshBasicMaterial({map:modelBadgeTex,transparent:true}),1.68,.84,.55);
+// Small red recording tally dot on front right near mount
+const frontLed=mesh(new T.SphereGeometry(.055,16,16),new T.MeshStandardMaterial({color:0xdc3a2b,emissive:0x601008,roughness:.25}),-1.02,.72,.57);
+baseChassis.add(tripodRing,tripodHole,battSeam,modelBadge,frontLed);
+add(0,[0,-4.6,0],[.15,0,0],baseChassis);
+
+/* 2. Full-Frame Iridescent CMOS Sensor Bay (sits cleanly on front mount face so clearly visible!) */
+const sensorGrp=new T.Group();
+sensorGrp.add(
+  cyl(.98,.10,matteBaffle,LX,LY,.58,true,64),
+  rbox(1.32,.94,.06,.04,copperMat,LX,LY,.60,.015),
+  rbox(1.20,.82,.05,.02,darkAnod,LX,LY,.62,.01),
+  mesh(new T.PlaneGeometry(1.08,.72),new T.MeshStandardMaterial({map:sensorTex,emissiveMap:sensorTex,emissive:0x6ae8d8,emissiveIntensity:.35,metalness:.85,roughness:.14,envMapIntensity:1.5}),LX,LY,.65)
+);
+// 4 tiny corner sensor calibration screws
+[[-.60,-.41],[.60,-.41],[-.60,.41],[.60,.41]].forEach(([sx,sy])=>{
+  sensorGrp.add(cyl(.034,.035,steelMat,LX+sx,LY+sy,.635,true,16));
+});
+add(.35,[0,0,2.2],[0,0,0],sensorGrp);
+
+/* 3. Sculpted Ergonomic Right-Hand Grip (viewer's LEFT -X) */
+const gripGrp=new T.Group();
+// Contoured leatherette grip body
+gripGrp.add(rbox(1.12,2.24,.66,.26,leatherMat,-1.68,-.04,.64,.09));
+// Extra vertical palm swell
+const swell=cyl(.40,2.08,leatherMat,-1.92,-.06,.66,false,32);
+swell.scale.set(1.05,1,.88);
+gripGrp.add(swell);
+// Subtle recessed finger groove + champagne gold accent strip
+gripGrp.add(rbox(.10,1.62,.08,.03,goldMat,-1.16,.04,.84,.015));
+// Front knurled command dial tucked into grip brow (rotate around its own center!)
+const frontDial=knurlRing(.23,.12,0,36,.016,.014,darkSteel,false,0,0);
+frontDial.rotation.x=Math.PI/2;
+frontDial.position.set(-1.52,.84,.88);
+gripGrp.add(frontDial);
+// Grip shoulder slope housing the shutter button (tucked forward cleanly away from expDial)
+const shoulder=rbox(.96,.30,.54,.12,topPlateMat,-1.48,1.18,.44,.045);
+shoulder.rotation.x=.22;
+gripGrp.add(shoulder);
+add(.65,[-4.4,0,1.2],[0,-.3,0],gripGrp);
+
+/* 4. Right Side Leatherette Wrap + Port Doors + Strap Lugs */
+const sideGrp=new T.Group();
+sideGrp.add(rbox(.96,1.88,.14,.08,leatherMat,1.72,-.12,.54,.03));
+// Side I/O port rubber door panel (viewer's RIGHT +X)
+sideGrp.add(rbox(.10,1.45,.72,.04,rubberMat,2.20,-.12,.06,.02));
+sideGrp.add(rbox(.11,.36,.52,.03,darkAnod,2.22,.28,.06,.01)); // HDMI door split
+sideGrp.add(rbox(.11,.36,.52,.03,darkAnod,2.22,-.24,.06,.01)); // USB-C/Mic split
+// Steel strap lugs + triangular split rings on both sides
+const lug=(side)=>{
+  const g=new T.Group();
+  const base=cyl(.13,.16,steelMat,side*2.26,.82,0,false,24);
+  base.rotation.z=Math.PI/2;
+  const ringT=mesh(new T.TorusGeometry(.16,.032,12,28),steelMat,side*2.39,.82,0);
+  ringT.rotation.y=Math.PI/2;
+  g.add(base,ringT);return g;
+};
+sideGrp.add(lug(-1),lug(1));
+add(.9,[4.2,0,1.0],[0,.25,0],sideGrp);
+
+/* 5. Sculpted Pentaprism / EVF Housing + Eyecup + LUMORA Badge */
+const evfGrp=new T.Group();
+const prismShape=new T.Shape();
+[[-.98,0],[.98,0],[.84,.48],[.54,.84],[-.54,.84],[-.84,.48]].forEach((p,i)=>prismShape[i?'lineTo':'moveTo'](...p));
+const prismGeo=new T.ExtrudeGeometry(prismShape,{depth:1.08,bevelSize:.075,bevelThickness:.075,bevelSegments:5});
+prismGeo.translate(0,0,-.54);
+evfGrp.add(mesh(prismGeo,topPlateMat,LX,1.22,-.04));
+// Recessed subtle beveled brow trim
+evfGrp.add(rbox(1.16,.34,.12,.04,bodyMat,LX,1.62,.53,.02));
+// Engraved champagne-gold LUMORA badge
+evfGrp.add(mesh(new T.PlaneGeometry(1.06,.27),new T.MeshBasicMaterial({map:logoBadgeTex,transparent:true}),LX,1.62,.605));
+// Rear hollow rubber EVF eyecup with recessed dark chamber + optical eyepiece lens
+const cupTop=rbox(1.06,.16,.38,.06,rubberMat,LX,1.76,-.76,.025);
+const cupBot=rbox(1.06,.14,.38,.06,rubberMat,LX,1.16,-.76,.025);
+const cupL=rbox(.17,.74,.38,.06,rubberMat,LX-.46,1.46,-.76,.025);
+const cupR=rbox(.17,.74,.38,.06,rubberMat,LX+.46,1.46,-.76,.025);
+const cupBack=mesh(new T.PlaneGeometry(.80,.50),matteBaffle,LX,1.46,-.60);
+const cupGlass=mesh(new T.PlaneGeometry(.64,.40),new T.MeshPhysicalMaterial({color:0x0b2a26,metalness:.55,roughness:.04,clearcoat:1,side:T.DoubleSide,envMapIntensity:1.1}),LX,1.46,-.68);
+const cupInnerRim=mesh(new T.PlaneGeometry(.24,.06),new T.MeshBasicMaterial({color:0x2a1428,side:T.DoubleSide}),LX,1.04,-.64);
+evfGrp.add(cupTop,cupBot,cupL,cupR,cupBack,cupGlass,cupInnerRim);
+add(1.18,[0,4.2,0],[-.2,0,0],evfGrp);
+
+/* 6. Machined Stainless Steel Hot Shoe with Gold Electronic Contacts */
+const shoeGrp=new T.Group();
+shoeGrp.add(
+  rbox(.82,.10,.62,.03,steelMat,LX,2.14,-.04,.018),
+  rbox(.14,.10,.60,.02,steelMat,LX-.34,2.19,-.04,.015),
+  rbox(.14,.10,.60,.02,steelMat,LX+.34,2.19,-.04,.015),
+  rbox(.56,.06,.50,.02,darkAnod,LX,2.17,-.02,.01)
+);
+// 5 gold hot-shoe pins
+for(let i=-2;i<=2;i++){
+  shoeGrp.add(cyl(.026,.04,goldMat,LX+i*.09,2.20,-.12,false,16));
+}
+add(1.48,[0,3.6,-2.4],[0,0,0],shoeGrp);
+
+/* 7. Top Controls — Shutter Release, Power Collar, Top OLED & Dials */
+const rightTopGrp=new T.Group();
+// Shutter button sloped mount + power switch collar + concave button
+const shutterPost=cyl(.24,.18,darkSteel,-1.44,1.38,.44,false,40);
+shutterPost.rotation.x=.22;
+const powerCollar=cyl(.28,.08,steelMat,-1.44,1.35,.44,false,40);
+powerCollar.rotation.x=.22;
+const shutterBtn=cyl(.17,.11,goldMat,-1.44,1.49,.46,false,40);
+shutterBtn.rotation.x=.22;
+const shutterTop=cyl(.14,.02,bodyMat,-1.44,1.55,.47,false,32);
+shutterTop.rotation.x=.22;
+// Backlit top monochrome OLED status display
+const topLcdFrame=rbox(.84,.08,.48,.04,darkAnod,-.90,1.25,-.06,.02);
+const topLcdScreen=mesh(new T.PlaneGeometry(.76,.38),new T.MeshStandardMaterial({map:topLcdTex,emissiveMap:topLcdTex,emissive:0xffffff,emissiveIntensity:.85,roughness:.08,metalness:.3}),-.90,1.30,-.06);
+topLcdScreen.rotation.x=-Math.PI/2;
+// Exposure compensation knurled dial (spaced cleanly behind grip shoulder)
+const expDial=knurlRing(.27,.20,-.16,42,.018,.015,topPlateMat,false,1.34,-1.94);
+expDial.add(mesh(new T.CircleGeometry(.25,48),new T.MeshStandardMaterial({map:expDialTex,roughness:.36,metalness:.45}),-1.94,1.445,-.16).rotateX(-Math.PI/2));
+// Small red video record button on top
+const recBtn=cyl(.10,.10,redMat,-1.08,1.30,.36,false,24);
+// Custom C1/C2 buttons
+const c1Btn=cyl(.085,.07,steelMat,-1.78,1.34,.28,false,20);
+rightTopGrp.add(shutterPost,powerCollar,shutterBtn,shutterTop,topLcdFrame,topLcdScreen,expDial,recBtn,c1Btn);
+add(1.72,[-3.4,3.4,0],[0,0,.15],rightTopGrp);
+
+/* 8. Mode Dial on Opposite Top Shoulder (viewer's RIGHT +X) */
+const leftTopGrp=new T.Group();
+const modeBase=cyl(.44,.14,steelMat,1.52,1.27,-.08,false,48);
+const modeKnurl=knurlRing(.41,.28,-.08,56,.022,.02,topPlateMat,false,1.42,1.52);
+const modeFace=mesh(new T.CircleGeometry(.39,48),new T.MeshStandardMaterial({map:modeDialTex,roughness:.32,metalness:.65}),1.52,1.565,-.08);
+modeFace.rotation.x=-Math.PI/2;
+const modeLock=cyl(.10,.12,steelMat,1.52,1.61,-.08,false,24);
+const modeSubRing=cyl(.45,.07,goldMat,1.52,1.22,-.08,false,48);
+// Drive/secondary small dial tucked beside prism
+const secDial=knurlRing(.22,.16,.14,32,.015,.014,darkSteel,false,1.33,1.98);
+leftTopGrp.add(modeSubRing,modeBase,modeKnurl,modeFace,modeLock,secDial);
+add(1.94,[3.4,3.4,0],[0,0,-.15],leftTopGrp);
+
+/* 9. Rear Articulating LCD Monitor + Tactile Control Deck (ergonomically accurate on -X thumb side) */
+const rearGrp=new T.Group();
+// Tilted/flush 3.2" LCD monitor positioned on +X opposite the right-hand grip (crisp OLED, no glare wash)
+rearGrp.add(
+  rbox(2.38,1.62,.11,.08,darkAnod,.46,-.10,-.60,.025),
+  mesh(new T.PlaneGeometry(2.14,1.42),new T.MeshStandardMaterial({map:rearLcdTex,emissiveMap:rearLcdTex,emissive:0xffffff,emissiveIntensity:.95,roughness:.58,metalness:.04,envMapIntensity:.2,side:T.DoubleSide}),.46,-.10,-.665).rotateY(Math.PI)
+);
+// Subtle MENU / INFO buttons on top-left corner of back (+X)
+const mkRearBtn=(x,y,z,r,tex)=>mesh(new T.CircleGeometry(r,24),new T.MeshStandardMaterial({map:tex,roughness:.45,metalness:.3,side:T.DoubleSide}),x,y,z).rotateY(Math.PI);
+rearGrp.add(
+  cyl(.09,.065,darkSteel,1.32,.90,-.59,true,20),mkRearBtn(1.32,.90,-.628,.082,mkBtnTex('MENU')),
+  cyl(.09,.065,darkSteel,.96,.90,-.59,true,20),mkRearBtn(.96,.90,-.628,.082,mkBtnTex('C3'))
+);
+// Photographer's right thumb grip & tactile control deck (-X when camera faces +Z)
+const thumbDeck=new T.Group();
+thumbDeck.add(
+  rbox(1.16,.38,.16,.11,rubberMat,-1.44,.80,-.60,.03),   // rubber thumb rest
+  cyl(.085,.08,redMat,-1.04,.80,-.63,true,20),           // REC button
+  cyl(.11,.085,darkSteel,-1.18,.44,-.59,true,24),        // AF-ON
+  mkRearBtn(-1.18,.44,-.638,.098,mkBtnTex('AF')),
+  cyl(.16,.08,darkSteel,-1.64,.44,-.59,true,28),         // AF joystick collar
+  cyl(.09,.15,rubberMat,-1.64,.44,-.64,true,20),         // AF joystick nub
+  // Rotating D-pad / control wheel with DISP / ISO / WB / AF legends
+  cyl(.38,.07,darkSteel,-1.42,-.26,-.59,true,40),
+  mkRearBtn(-1.42,-.26,-.628,.35,dpadTex),
+  ring(.355,.02,darkAnod,-.63,48).translateX(-1.42).translateY(-.26),
+  cyl(.13,.09,bodyMat,-1.42,-.26,-.63,true,28),
+  // Rear knurled top command wheel peeking out from top shoulder
+  (()=>{const w=knurlRing(.24,.10,0,36,.016,.014,darkSteel,false,0,0);w.rotation.x=Math.PI/2;w.position.set(-1.68,1.06,-.50);return w;})(),
+  // Playback / Delete / Fn buttons with dark anodized caps + painted legends
+  cyl(.09,.075,darkSteel,-1.10,-.84,-.59,true,20),mkRearBtn(-1.10,-.84,-.632,.082,mkBtnTex('Fn')),
+  cyl(.09,.075,darkSteel,-1.44,-.84,-.59,true,20),mkRearBtn(-1.44,-.84,-.632,.082,mkBtnTex('▶')),
+  cyl(.09,.075,darkSteel,-1.76,-.84,-.59,true,20),mkRearBtn(-1.76,-.84,-.632,.082,mkBtnTex('✕'))
+);
+rearGrp.add(thumbDeck);
+add(2.15,[0,0,-4.8],[0,.15,0],rearGrp);
+
+/* 10. Stainless Steel Bayonet Lens Mount + Screws + Gold Contact Pins */
+const mountGrp=new T.Group();
+mountGrp.add(
+  ring(1.09,.085,steelMat,.60,96),
+  ring(.96,.04,darkSteel,.58,80),
+  tube(.94,.18,darkSteel,.52,72)
+);
+// 4 machined stainless bayonet screws
+[Math.PI*.25,Math.PI*.75,Math.PI*1.25,Math.PI*1.75].forEach(a=>{
+  mountGrp.add(cyl(.042,.04,darkSteel,Math.cos(a)*1.10,Math.sin(a)*1.10,.66,true,16));
+});
+// 10 curved gold electronic communication pins along bottom inside arc
+for(let i=0;i<10;i++){
+  const a=-Math.PI*.72+(i/9)*(Math.PI*.44);
+  mountGrp.add(mesh(new T.BoxGeometry(.038,.055,.08),goldMat,Math.cos(a)*.86,Math.sin(a)*.86,.60).rotateZ(a+Math.PI/2));
+}
+// Red alignment dot + lens release button
+mountGrp.add(
+  mesh(new T.SphereGeometry(.045,16,16),redMat,0,1.11,.66),
+  cyl(.11,.10,steelMat,1.24,-.32,.60,true,24)
+);
+addLens(2.42,3.4,Math.PI*.28,mountGrp);
+
+/* 11. Rear Lens Barrel Flange + Weather-Seal Gasket + Rear Optic Element */
+const lensRearGrp=new T.Group();
+lensRearGrp.add(
+  tube(1.06,.44,bodyMat,.86,80),
+  ring(1.08,.032,rubberMat,.66,80), // rear rubber weather gasket
+  ring(1.07,.022,goldMat,1.06,80),  // signature thin champagne-gold band
+  mesh(new T.SphereGeometry(.048,16,16),redMat,0,1.09,.78),
+  makeOpticCap(.72,.12,glassRear,1.04,-.08)
+);
+addLens(2.75,4.1,Math.PI*.35,lensRearGrp);
+
+/* 12. Internal Matte Baffle Chamber + Animated 9-Blade Curved Aperture Iris */
+const irisChamber=new T.Group();
+irisChamber.add(
+  tube(.99,.68,matteBaffle,1.42,64),
+  ring(.88,.04,matteBaffle,1.22,64),
+  ring(.84,.04,matteBaffle,1.62,64)
+);
+const irisBlades=[];
+const bladeShape=new T.Shape();
+bladeShape.moveTo(0,0);
+bladeShape.quadraticCurveTo(.42,.08,.76,.46);
+bladeShape.quadraticCurveTo(.48,.58,.14,.56);
+bladeShape.quadraticCurveTo(-.08,.30,0,0);
+const bladeGeo=new T.ShapeGeometry(bladeShape,14);
+const irisRoot=new T.Group();
+irisRoot.position.z=1.52;
+const BLADE_N=9;
+for(let i=0;i<BLADE_N;i++){
+  const pivot=new T.Group();
+  const a=(i/BLADE_N)*Math.PI*2;
+  pivot.position.set(Math.cos(a)*.80,Math.sin(a)*.80,0);
+  pivot.rotation.z=a+Math.PI*.55;
+  const bMesh=new T.Mesh(bladeGeo,irisBladeMat);
+  bMesh.position.z=i*.003; // tiny offset prevents z-fighting
+  pivot.add(bMesh);
+  irisRoot.add(pivot);
+  irisBlades.push(pivot);
+}
+irisChamber.add(irisRoot);
+const setAperture=(openFrac)=>{
+  // openFrac: 0 = stopped down (f/8), 1 = wide open (f/1.4)
+  const swing=0.48 - openFrac*0.38;
+  irisBlades.forEach((p,i)=>{
+    const a=(i/BLADE_N)*Math.PI*2;
+    p.rotation.z=a+Math.PI*.52+swing;
+  });
+};
+setAperture(.82);
+addLens(3.08,4.6,0,irisChamber);
+
+/* 13. Engraved Main Lens Barrel + AF/MF Physical Switch + Focus Hold Button */
+const barrelGrp=new T.Group();
+const engCyl=tube(1.06,.56,barrelTexMat,1.34,88);
+// Orient cylinder so engraved "LUMORA 50mm 1:1.4 PRO" faces UP-FRONT for viewer
+engCyl.rotation.z=Math.PI*.5;
+barrelGrp.add(
+  engCyl,
+  ring(1.07,.026,bodyMat,1.08,88),
+  ring(1.07,.026,bodyMat,1.61,88),
+  // AF/MF physical switch box on right side (+X)
+  rbox(.14,.42,.26,.04,darkSteel,1.07,.08,1.34,.015),
+  rbox(.08,.12,.14,.02,steelMat,1.14,.14,1.34,.01),
+  // Round focus hold button
+  (()=>{const b=cyl(.09,.09,steelMat,0,0,0,false,24);b.rotation.z=Math.PI/2;b.position.set(1.05,.52,1.34);return b;})()
+);
+addLens(3.42,5.1,-Math.PI*.22,barrelGrp);
+
+/* 14. Precision Fluted Rubber Zoom / Focus Control Ring (88 ribs!) */
+const focusRingGrp=new T.Group();
+focusRingGrp.add(
+  knurlRing(1.11,.66,1.94,88,.034,.032,rubberMat,true,0,0),
+  ring(1.10,.028,steelMat,1.61,96),
+  ring(1.10,.028,goldMat,2.27,96)
+);
+addLens(3.75,5.6,Math.PI*.18,focusRingGrp);
+
+/* 15. Secondary Micro-Knurled Aperture Ring + Middle Optical Glass Element */
+const midLensGrp=new T.Group();
+midLensGrp.add(
+  tube(1.04,.34,darkAnod,2.40,80),
+  knurlRing(1.08,.20,2.40,68,.024,.022,darkSteel,true,0,0),
+  makeOpticCap(.76,.14,glassMid,2.04,.16),
+  ring(.79,.042,matteBaffle,2.08,72)
+);
+addLens(4.06,6.1,-Math.PI*.15,midLensGrp);
+
+/* 16. Large Multi-Coated Front Convex Optical Group + Engraved Ø77mm Face Ring */
+const frontOpticGrp=new T.Group();
+// Stepped front filter thread rim
+const frontBezel=mesh(new T.RingGeometry(.74,1.08,96),new T.MeshStandardMaterial({map:frontRingTex,metalness:.55,roughness:.36,side:T.DoubleSide}),0,0,2.56);
+// Front domed optical glass element
+const frontGlass=makeOpticCap(.79,.22,glassFront,2.30,.21);
+// Subtle AR coating specular reflection sheen disk just above curved front surface
+const sheenDisk=mesh(new T.CircleGeometry(.72,64),new T.MeshBasicMaterial({map:arSheenTex,transparent:true,opacity:.40,blending:T.AdditiveBlending,depthWrite:false}),0,0,2.52);
+frontOpticGrp.add(
+  tube(1.08,.26,bodyMat,2.49,88),
+  ring(1.08,.045,darkSteel,2.60,96),
+  ring(.98,.022,goldMat,2.61,96), // crisp champagne gold rim
+  frontGlass,
+  sheenDisk,
+  frontBezel
+);
+addLens(4.36,6.7,Math.PI*.25,frontOpticGrp);
+
+/* 17. Sculpted Wide-Flared Bayonet Petal Lens Hood (twists on last!) */
+const hoodGrp=makePetalHood(1.11,1.34,.34,.055);
+hoodGrp.position.z=2.69;
+addLens(4.74,6.4,Math.PI*.48,hoodGrp);
+
+/* Animation, Drag-to-Orbit & Exploded View Controls */
+let t0=performance.now();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let exploded=false,explodeAmt=0;
+let userYaw=0,userPitch=0,targetYaw=0,targetPitch=0;
+let dragging=false,lastX=0,lastY=0,lastInteract=0;
+let flashed=false;
+let mx=0,my=0;
+
+const flashEl=$('#flash');
+const triggerFlash=()=>{
+  flashEl.classList.add('pop');
+  void flashEl.offsetWidth;
+  flashEl.classList.remove('pop');
+};
+
+$('#again').onclick=()=>{
+  exploded=false;
+  $('#explode').textContent='Exploded view';
+  t0=performance.now();flashed=false;
+  $('#logo').classList.remove('on');
+};
+
+$('#explode').onclick=()=>{
+  exploded=!exploded;
+  $('#explode').textContent=exploded?'Assemble view':'Exploded view';
+  if(exploded)$('#logo').classList.remove('on');
+};
+
+/* Interactive Drag-to-Orbit */
+st.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,a'))return;
+  dragging=true;lastX=e.clientX;lastY=e.clientY;
+  lastInteract=performance.now();
+  st.classList.add('dragging');
+  try{st.setPointerCapture(e.pointerId);}catch(_){}
+});
+st.addEventListener('pointermove',e=>{
+  mx=e.clientX/innerWidth-.5;
+  my=e.clientY/innerHeight-.5;
+  if(!dragging)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  lastX=e.clientX;lastY=e.clientY;
+  targetYaw+=dx*.009;
+  targetPitch=Math.max(-.68,Math.min(.68,targetPitch+dy*.007));
+  lastInteract=performance.now();
+});
+const endDrag=()=>{dragging=false;st.classList.remove('dragging');};
+st.addEventListener('pointerup',endDrag);
+st.addEventListener('pointercancel',endDrag);
+
+addEventListener('pointermove',e=>{
+  if(!dragging){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;}
+});
+
+let W=0,H=0;
+(function loop(now){
+  requestAnimationFrame(loop);
+  const w=st.clientWidth,h=st.clientHeight;
+  if(!w){t0=0;return;}
+  if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
+  if(!t0)t0=now;
+
+  // Smoothly blend explode toggle
+  explodeAmt+=((exploded?1:0) - explodeAmt)*.075;
+
+  const t=still?20:Math.max(0,(now-t0)/1000);
+  // Subtle iris diaphragm breathing (wide open during assembly, gently stops down on lock)
+  const irisWave=.58 + Math.sin(t*.7)*.22 + (t>6.0&&t<6.4?-.32:0);
+  setAperture(Math.max(.18,Math.min(.95,irisWave)));
+
+  parts.forEach(p=>{
+    const k=Math.min(1,Math.max(0,(t-p.t)/1.05));
+    const e=1-Math.pow(1-k,4); // silky ease-out quart
+    const inv=(1-e) + explodeAmt*(p.t===0?0:.52);
+    p.g.visible=k>0||p.t===0;
+    p.g.position.copy(p.from).multiplyScalar(inv);
+    if(p.twist){
+      // Twist cleanly around lens optical axis (pivotX, pivotY)
+      const ang=p.twist*inv;
+      p.g.rotation.set(0,0,ang);
+      const cos=Math.cos(ang),sin=Math.sin(ang);
+      const dx=-p.pivotX,dy=-p.pivotY;
+      p.g.position.x+=p.pivotX + dx*cos - dy*sin;
+      p.g.position.y+=p.pivotY + dx*sin + dy*cos;
+    }else{
+      p.g.rotation.set(p.rotFrom.x*inv,p.rotFrom.y*inv,p.rotFrom.z*inv);
+    }
+  });
+
+  // Showcase orbit sweeping from exploded 3/4 view to hero 3/4 front
+  const d=Math.min(1,Math.max(0,(t-5.6)/1.7));
+  const s=d*d*(3-2*d);
+
+  // Smooth user drag damping (slowly decays back only after idle? Keep user angle so they can inspect!)
+  userYaw+=(targetYaw-userYaw)*.09;
+  userPitch+=(targetPitch-userPitch)*.09;
+  const idleDrift=now-lastInteract>2500?Math.sin(now*.00045)*.08:0;
+
+  cam.rotation.set(
+    .16*(1-s) + .04*s + my*.11 + userPitch,
+    (-.78+t*.035)*(1-s) + (-.28+idleDrift)*s + mx*.24 + userYaw,
+    0
+  );
+  cam.position.y=s*.56 + .06 + Math.sin(now*.001)*.025;
+
+  const dist=Math.max(12.2,9.8/C.aspect) + explodeAmt*3.6;
+  C.position.set(0,1.05*(1-s)+.32*s,dist+s*1.0);
+  C.lookAt(.12,-.10,.30);
+
+  // Subtle gleam + shutter flash pulse when camera finishes assembling
+  if(!exploded&&t>7.2&&!flashed&&!still){
+    flashed=true;
+    triggerFlash();
+    $('#logo').classList.add('on');
+  }
+  if(!exploded&&t>7.3)$('#logo').classList.add('on');
+  if(exploded&&explodeAmt>.2)$('#logo').classList.remove('on');
+  rim.intensity=1.9 + (t>7.15&&t<7.55?8:0);
+  glassGlint.position.x=1.6 + mx*2.6;
+  glassGlint.position.y=1.6 - my*2.0;
+
+  R.render(S,C);
+})(t0);
+}catch(err){
+  console.error('3D Camera error:',err);
+  $('#logo').classList.add('on');
+}
+</script>
+</body>
+</html>
